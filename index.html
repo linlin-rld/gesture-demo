@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=Season%20Show&display=swap">
 <style>
   /* 版面：一座立體劇場立在森林裡；文字和按鈕是 HTML，位置跟著 3D 場景走 */
   :root {
@@ -28,19 +29,25 @@
   .card { --bg:var(--paper); --line:rgba(107,68,35,.6); --lift:0 1px 0 #fff6df,0 4px 0 #d9c7a2,0 5px 0 #a58c62,0 10px 12px rgba(8,6,8,.42); isolation:isolate; border:0; background:none; }
   .card:not(.pin):not(.programme) { position:relative; }
   .card::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--bg) var(--fibre); box-shadow:var(--lift); outline:1.5px solid var(--line); outline-offset:-6px; border-radius:2px; filter:url(#cut); }
-  .start { text-align:center; padding:18px; border-radius:2px;
-           transition:opacity .4s,visibility 0s .4s; }
-  .start small { display:block; margin-top:10px; font-size:14px; line-height:1.45; color:var(--soft); text-wrap:balance; }
+  .start { will-change:transform; text-align:center; transition:opacity .4s, visibility .4s; }
+  .start small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }   /* 相機沒開成功的提示只給螢幕報讀，畫面上改成戲票搖一搖 */
+  @keyframes nope { 20%,60% { transform:rotate(-2.5deg); } 40%,80% { transform:rotate(2.5deg); } }
   .live .start { opacity:0; visibility:hidden; }
-  #startBtn { width:100%; font:700 20px/1.2 var(--font); padding:13px 10px; border:0; border-radius:2px; cursor:pointer; letter-spacing:.12em; color:#f0e6d0;
-           background:var(--red) var(--fibre); box-shadow:0 3px 0 var(--red-dk); }
-  #startBtn:hover:not(:disabled) { filter:brightness(1.12); }
-  #startBtn:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 var(--red-dk); }
-  #startBtn:disabled { background:#86736a var(--fibre); box-shadow:0 3px 0 #d8cdc4,0 4px 0 #57473f; cursor:wait; }
+  /* 聲音來源：平常收著，往空的那一側展開，不蓋住按鈕 */
+  #credits { margin-top:4px; font-size:12px; line-height:1.6; color:#d8c6a4; text-align:center; } #credits summary { cursor:pointer; } #credits a { color:inherit; display:block; width:fit-content; }
+  #credits div { position:absolute; left:0; right:0; top:calc(100% + 4px); padding:12px 16px; text-align:left; background:#1f1315; border:1px solid #c8812f; } .dock #credits div { top:auto; bottom:calc(100% + 4px); }
+  /* 開演按鈕：剪紙緞帶，圖在下面的 HTML 裡 */
+  #startBtn { display:block; width:100%; aspect-ratio:460/176; padding:0; border:0; background:none; cursor:pointer; transition:transform .15s; }
+  #startBtn svg { display:block; width:100%; height:100%; overflow:visible; }
+  #startBtn .title { font:67px "Great Vibes","Snell Roundhand",cursive; text-anchor:middle; word-spacing:.02em; stroke-linejoin:round; visibility:hidden; } #startBtn.ready .title { visibility:visible; }
+  #startText { position:absolute; left:20%; right:20%; top:42%; transform:translateY(-50%); color:#f1e3c2; font:700 calc(var(--u)*.24)/1.25 var(--font); letter-spacing:.04em; } .ready #startText { display:none; }
+  #startBtn:hover:not(:disabled) { transform:rotate(-1deg) scale(1.03); }
+  #startBtn:active:not(:disabled) { transform:translateY(3px); }
+  #startBtn:disabled { cursor:wait; }
   :focus-visible { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 7px var(--ink); }
 
 
-  .seasons { display:flex; justify-content:center; gap:5%; }
+  .seasons { display:flex; justify-content:center; gap:3%; }
   .seasons button { width:10.4%; min-width:46px; aspect-ratio:1; padding:0; cursor:pointer; transition:transform .2s; display:grid; place-items:center; }
   .seasons button::before { border-radius:50%; outline-offset:-5px; } .seasons button svg { width:62%; height:62%; }
   .seasons button:hover { transform:translateY(-3px); }
@@ -55,17 +62,15 @@
   .legend span i { display:block; font-size:calc(var(--u)*.72); line-height:1; } .legend span i img { display:block; height:1em; }
   .legend span b, .legend span small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }   /* 名稱只給螢幕報讀 */
   .legend span.on::before { content:""; position:absolute; inset:0; z-index:-1; background:#a84a48 var(--fibre); filter:url(#cut); }
-  #startHint:empty { display:none; }
-  .seasons #handBtn { --bg:#1f1315; --line:#c8812f; } .seasons #handBtn[aria-expanded="true"] { --bg:#a84a48; --line:#d9b565; transform:translateY(-4px) scale(1.08); } #handBtn { position:relative; } #handBtn img { position:absolute; inset:0; margin:auto; height:60%; width:auto; }
+  .seasons #handBtn, .seasons #soundBtn { --bg:#1f1315; --line:#c8812f; } #soundBtn .slash { display:none; } #soundBtn.off .slash { display:inline; } #soundBtn.off path:first-child { opacity:.45; } .seasons #handBtn[aria-expanded="true"] { --bg:#a84a48; --line:#d9b565; transform:translateY(-4px) scale(1.08); } #handBtn { position:relative; } #handBtn img { position:absolute; inset:0; margin:auto; height:60%; width:auto; }
   .seasons button:nth-child(odd)::before { transform:rotate(.6deg); } .seasons button:nth-child(3)::before { transform:rotate(-.7deg); } #startBtn { position:relative; }
 
   .dock body { overflow:hidden; }
   .seasons { align-items:center; }
-  .dock .seasons { gap:4.5%; } .dock .seasons button { width:15.2%; min-width:44px; }
+  .dock .seasons { gap:3.7%; } .dock .seasons button { width:12.6%; min-width:44px; }
 
   @media (max-width:860px) and (max-aspect-ratio:20/23) {
-    .start { padding:9px; } .start small { font-size:12.5px; margin-top:8px; }
-    #startBtn { font-size:17px; padding:11px 6px; }
+    #startText { font-size:calc(var(--u)*.32); }
   }
 </style>
 <script type="importmap">
@@ -79,8 +84,18 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-4%" y="-20%" width="108%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   <h1>森林手勢劇場</h1>
   <div id="world">
-    <div class="pin start card" id="startBox">
-      <button id="startBtn" disabled>載入中…</button>
+    <div class="pin start" id="startBox">
+      <button id="startBtn" disabled><svg viewBox="0 0 460 176" aria-hidden="true">
+        <defs>
+          <filter id="paper" x="-5%" y="-15%" width="110%" height="135%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="s"/><feTurbulence type="fractalNoise" baseFrequency=".9 1.1" numOctaves="3" seed="11"/><feDiffuseLighting surfaceScale=".42" diffuseConstant="1.12" lighting-color="#fff8ea"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting><feComposite in2="s" operator="in" result="l"/><feBlend in="s" in2="l" mode="multiply"/></filter>
+          <filter id="lift" x="-10%" y="-20%" width="120%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="3.500" flood-color="#0c0303" flood-opacity=".6"/></filter>
+          <path id="arc" d="M40 119Q230 73 420 119"/>
+        </defs>
+        <g filter="url(#lift)"><g filter="url(#paper)"><g fill="#d8c294" transform="translate(0 3)"><path d="M100 76Q52 82 -4 100L22 134 -2 174Q52 156 100 150Z"/><g transform="translate(460 0) scale(-1 1)"><path d="M100 76Q52 82 -4 100L22 134 -2 174Q52 156 100 150Z"/></g></g><g fill="#8d3a33"><path d="M100 76Q52 82 -4 100L22 134 -2 174Q52 156 100 150Z"/><g transform="translate(460 0) scale(-1 1)"><path d="M100 76Q52 82 -4 100L22 134 -2 174Q52 156 100 150Z"/></g></g><g fill="none" stroke="#d9b98a" stroke-width="1.6"><path d="M98 85Q54 90 12 104M98 141Q54 147 14 162"/><g transform="translate(460 0) scale(-1 1)"><path d="M98 85Q54 90 12 104M98 141Q54 147 14 162"/></g></g></g></g>
+        <g filter="url(#paper)" fill="#4f1d1a"><path d="M46 136Q74 129 100 124L100 150Z"/><g transform="translate(460 0) scale(-1 1)"><path d="M46 136Q74 129 100 124L100 150Z"/></g></g>
+        <g filter="url(#lift)"><g filter="url(#paper)"><path d="M46 54Q230 8 414 54L414 136Q230 90 46 136Z" fill="#d8c294" transform="translate(0 3)"/><path d="M46 54Q230 8 414 54L414 136Q230 90 46 136Z" fill="#ab4a40"/><path d="M52 62Q230 18 408 62M52 126Q230 82 408 126" fill="none" stroke="#e3c797" stroke-width="1.8"/></g></g>
+        <g class="title"><text transform="translate(1 3)" fill="#3d1512" stroke="#3d1512" stroke-width="3.6" opacity=".6"><textPath href="#arc" startOffset="50%">Season Show</textPath></text><g filter="url(#paper)"><text fill="#f3e6c8" stroke="#f3e6c8" stroke-width="1.7"><textPath href="#arc" startOffset="50%">Season Show</textPath></text></g></g>
+      </svg><span id="startText">載入中…</span></button>
       <small id="startHint"></small>
     </div>
     <div class="sr" id="status" role="status"></div>
@@ -89,9 +104,10 @@
 
   <aside class="programme card" id="gestures" aria-label="可以比的手勢">
     <div class="legend" id="legend"></div>
+    <details id="credits"><summary>聲音來源</summary><div></div></details>
   </aside>
 
-<script type="module" onerror="document.getElementById('startBtn').textContent='載入失敗，請檢查網路'">
+<script type="module" onerror="document.getElementById('startText').textContent='載入失敗，請檢查網路'">
 import * as THREE from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 
@@ -146,6 +162,7 @@ const SEASONS = {   // 民間故事插畫：每一季都是暖黑底，換的是
 
 const $ = id => document.getElementById(id);
 const statusEl = $("status"), startBtn = $("startBtn"), world = $("world");
+let sound = null, soundReady = import("./sound.js").then(m => sound = m).catch(e => console.error("聲音載入失敗", e));
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const small = Math.min(innerWidth, innerHeight) < 600;   // 手機：葉子少一點、跑得順
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -457,7 +474,10 @@ function limb(x0, y0, cx, cy, x1, y1, w0, w1) {          // 一段有粗細變�
   return `M${L.join("L")}L${R.join("L")}Z`;
 }
 // 帶刺的長葉子：順著葉脈彎，兩側一個個尖裂片
+const MAPLE_EDGE = [[0, .018], [.24, .018], [.13, .2], [.1, .37], [.24, .33], [.33, .24], [.36, .44], [.44, .41], [.63, .6], [.61, .43], [.7, .4], [.58, .26], [.55, .13], [.74, .23], [.76, .14], [.87, .14], [.86, .07], [1.05, 0]];
+const MAPLE_TINT = ["#c06f26", "#a8483a", "#d3842f", "#97612c"]; let allMaple = false, mapleN = 0;   // 搭秋天的場景時打開，花邊和藤上的葉子也變楓葉
 function thistle(x, y, len, g, bend, fill, z, w = 1) {
+  if (allMaple) return leaf("maple", x, y, g + bend * .4, len * .98, MAPLE_TINT[mapleN++ % 4], z);
   const b = Math.abs(bend) < .02 ? .02 : bend, n = Math.round(clamp(len / 17, 3, 5)), dark = C(fill).multiplyScalar(.42).getStyle();
   const at = (v, h) => { const q = g + b * v; return [x + len * (Math.sin(q) - Math.sin(g)) / b - Math.sin(q) * h * len, y - len * (Math.cos(q) - Math.cos(g)) / b + Math.cos(q) * h * len]; }, P = (v, h) => at(v, h).map(f1).join(" ");
   const L = Array.from({ length:n * 2 }, (_, i) => { const u = ((i >> 1) + .5) / n; return { v:.1 + (i >> 1) / n * .82, h:w * .4 * Math.pow(Math.sin(Math.PI * (.14 + .78 * u)), .8) * jit(.68, 1.2) }; }), step = .82 / n; let d = `M${P(0, .015)}`;
@@ -500,7 +520,7 @@ const fur = (d, ok, k = 2.1, gap = 4.2) => { const P = SVGLoader.createShapes(sv
   return "M" + o.map(([a, b]) => `${f1(a)} ${f1(b)}`).join("L") + "Z"; };
 const BIRD = "M-38 9C-24 4-14 0-2-4-8-16-18-28-34-35-14-37 8-26 15-9 21-13 28-13 32-9L41-6 32-4C26 4 12 8-2 5-14 8-24 13-40 18L-35 12-44 12Z";
 const bird = (c = BONE, z = 0) => cut(BIRD, c, z, .03) + ink("M-1-5C4-9 10-10 15-9M-22-29C-12-24-4-16 2-8M-16-32C-6-27 4-19 9-10M-8-33C2-28 9-20 12-11M-34 11-14 4", 1, z + .006) + cut(dot(28, -8, 1.300), INK, z + .02, .015);
-const PETAL_CUT = { spring:"M0-10C8-6 8 5 0 10-8 5-8-6 0-10Z", autumn:"M0-11C5-6 5 2 .6 7L.6 11H-.6V7C-5 2-5-6 0-11Z" };
+const PETAL_CUT = { spring:"M0-10C8-6 8 5 0 10-8 5-8-6 0-10Z", autumn:(e => "M" + [...e, ...e.slice(0, -1).reverse().map(([v, h]) => [v, -h])].map(([v, h]) => `${(h * 23).toFixed(1)} ${(11.500 - v * 23).toFixed(1)}`).join("L") + "Z")(MAPLE_EDGE) };
 const ICON = {
   spring: bloom(20, 20, 17, ["#d98b76", "#f0c3a6"], 0, .01),
   summer: thistle(9, 37, 40, -1.25, .45, "#76946a", 0, 1.3),
@@ -612,7 +632,7 @@ const HANDART = (() => {
   return { make, icon, BOX, names: Object.keys(POSES) };
 })();
 const ART = {
-  花: bloom(50, 52, 40, ["#d3842f", "#efb25c"]), 枝葉: `<g transform="translate(6 6) scale(2.200)">${thistle(9, 37, 40, -1.25, .45, "#88a074", 0, 1.3)}</g>`, 鳥: `<g transform="translate(51 60) scale(1.080)">${bird()}</g>`,
+  花: bloom(50, 52, 40, ["#d3842f", "#efb25c"]), get 楓葉() { return leaf("maple", 50, 96, -1.57, 86, "#c4602a", 0); }, 枝葉: `<g transform="translate(6 6) scale(2.200)">${thistle(9, 37, 40, -1.25, .45, "#88a074", 0, 1.3)}</g>`, 鳥: `<g transform="translate(51 60) scale(1.080)">${bird()}</g>`,
   星: `<path d="M50 4 56 38 78 22 62 44 96 50 62 56 78 78 56 62 50 96 44 62 22 78 38 56 4 50 38 44 22 22 44 38Z" fill="${G4.o}" stroke="${INK}" stroke-width="1.600"/><circle cx="50" cy="50" r="6" fill="${BONE}" stroke="${INK}" stroke-width="1.400"/>`,
   月: `<path d="M62 8A43 43 0 1 0 90 64 34 34 0 0 1 62 8Z" fill="#d9c48f" stroke="${INK}" stroke-width="1.800"/><path d="M30 34Q22 50 30 68M39 28Q30 50 41 74" fill="none" stroke="${INK}" stroke-width="1.200" stroke-linecap="round"/>`,
   心: `<path d="M50 92Q8 58 10 32 14 10 34 12 46 14 50 28 54 14 66 12 86 10 90 32 92 58 50 92Z" fill="${G4.r}" stroke="${INK}" stroke-width="1.800"/><path d="M50 80V40M50 66Q38 62 32 48M50 66Q62 62 68 48M50 52Q42 48 38 36M50 52Q58 48 62 36" fill="none" stroke="#dcb9a4" stroke-width="2" stroke-linecap="round"/>`,
@@ -638,10 +658,11 @@ const ACTORS = {   // 野兔、蒼鷺、狐狸、雄鹿：骨白剪影 + 墨線
 // ---- 風景：全部平塗 + 墨線（1 單位 = 0.01，原點在底部） ----
 const shape = (d, c, z = 0, w = 1.8) => `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" data-z="${z}"/>`;
 const on = z => `${z}" data-lift="1`, shadeOf = (c, k) => C(c).multiplyScalar(k).getStyle(), liteOf = (c, k = .3) => C(c).lerp(C("#fbeccb"), k).getStyle();
-// 葉子：oval 橢圓、oak 圓裂片
+// 葉子：oval 橢圓、maple 楓葉（中間對摺，兩半深淺不同）
 function leaf(kind, x, y, g, l, c, z) {
+  if (allMaple) kind = "maple";
   const ca = Math.cos(g), sa = Math.sin(g), at = (v, h) => [x + ca * l * v - sa * l * h, y + sa * l * v + ca * l * h], P = (v, h) => at(v, h).map(f1).join(" "), b = jit(-.07, .07);
-  const half = q => { let e = `M${P(0, 0)}`; if (kind === "oak") { for (const [v, h] of [[.16, .15], [.42, .25], [.68, .2]]) e += `C${P(v - .06, q * h * 1.25)} ${P(v + .2, q * h * 1.3)} ${P(v + .15, q * h * .36)}`; e += `C${P(.98, q * .16)} ${P(1.08, q * .04)} ${P(1, 0)}`; } else e += q > 0 ? `C${P(.2, .27)} ${P(.62, .29 + b)} ${P(1, b)}` : `C${P(.24, -.25)} ${P(.66, -.21 + b)} ${P(1, b)}`; return e + `L${P(.5, b * .4)}Z`; };
+  const half = q => { let e = `M${P(0, 0)}`; if (kind === "maple") return `M${P(0, 0)}` + MAPLE_EDGE.map(([v, h]) => `L${P(v, q * h * (1 + b))}`).join("") + "Z"; e += q > 0 ? `C${P(.2, .27)} ${P(.62, .29 + b)} ${P(1, b)}` : `C${P(.24, -.25)} ${P(.66, -.21 + b)} ${P(1, b)}`; return e + `L${P(.5, b * .4)}Z`; };
   return `<path d="${half(1)}" fill="${shadeOf(c, .74)}" data-q="4" data-z="${z}"/><path d="${half(-1)}" fill="${liteOf(c, .1)}" data-q="4" data-z="${z + .004}"/>`; }
 // 老樹：枝幹全部連成一個剪影，外面一圈墨線，樹皮的線順著長；葉子一片一片長在細枝上
 function oldTree({ bark, leafKind, colors, reach = 1, dress, snow, density = 1, bend = 0 }) {
@@ -657,12 +678,13 @@ function oldTree({ bark, leafKind, colors, reach = 1, dress, snow, density = 1, 
   boughs.forEach((cv, i) => { if (i < 4) s += along(cv, 3.4, .03, .4, .9, dark) + along(cv, -3, .2, .62, .8, dark); });
   s += ink("M-8-118C-20-122-20-142-6-142 6-140 5-124-5-125-11-127-10-135-5-135", 1.5, .055, dark);
   if (snow) for (const cv of [...boughs, ...twigs.map(a => a[0])]) { const T = []; for (let i = 0; i <= 5; i++) { const p = cv.getPointAt(lerp(.04, .96, i / 5)); T.push([p.x, p.y - (cv.getLength() > 90 ? 5.5 : 2.6)]); } s += brush(T, cv.getLength() > 90 ? 3.4 : 1.9, "#f6f0e2", .06); }
-  twigs.forEach(([cv, n, q], i) => { const e = cv.getPointAt(1), z = .05 + i % 6 * .03; if (colors) for (let k = 0; k < Math.round(4 * density); k++) { const u = lerp(.25, 1, (k + .6) / (4 * density)), p = cv.getPointAt(Math.min(1, u)), d = cv.getTangentAt(Math.min(1, u)), side = k % 2 ? 1 : -1; s += leaf(leafKind, p.x, p.y, Math.atan2(d.y, d.x) + side * jit(.5, 1), jit(23, 33), colors[(i + k) % colors.length], z + k * .012); } s += dress?.(e.x, e.y, z + .03, i) ?? ""; });
+  twigs.forEach(([cv, n, q], i) => { const e = cv.getPointAt(1), z = .05 + i % 6 * .03; if (colors) for (let k = 0; k < Math.round(4 * density); k++) { const u = lerp(.25, 1, (k + .6) / (4 * density)), p = cv.getPointAt(Math.min(1, u)), d = cv.getTangentAt(Math.min(1, u)), side = k % 2 ? 1 : -1; s += leaf(leafKind, p.x, p.y, Math.atan2(d.y, d.x) + side * jit(.5, 1), jit(23, 33) * (leafKind === "maple" ? 1.22 : 1), colors[(i + k) % colors.length], z + k * .012); } s += dress?.(e.x, e.y, z + .03, i) ?? ""; });
   return s; }
 // ---- 地上的植物 ----
 const fern = (x, h, lean, c, z) => { const { cv, s:body } = stem([[x, 6], [x + lean * .15, -h * .45], [x + lean * .55, -h * .82], [x + lean, -h * .95], [x + lean * 1.25, -h * .82]], 1.9, .7, c[1], z + .02); let s = ""; const n = Math.round(h / 8.5); for (let i = 1; i < n; i++) { const u = lerp(.14, .98, i / n), p = cv.getPointAt(u), d = cv.getTangentAt(u), g = Math.atan2(d.y, d.x), l = h * .3 * Math.pow(Math.sin(Math.PI * lerp(.2, .97, u)), .8) + 3; for (const q of [-1, 1]) s += leaf("oval", p.x, p.y, g + q * 1.05, l, c[(i & 1)], z).replace(/ stroke-width="1.25"/, ' stroke-width=".9"'); } return s + body; };
 const foxglove = (x, h, lean, [c, lt], g, z) => { const { cv, s:body } = stem([[x, 6], [x + lean * .3, -h * .5], [x + lean, -h]], 2.6, .9, g[1], z); let s = thistle(x, -4, h * .34, -2.5, .7, g[0], z - .01, .8) + thistle(x, -4, h * .36, -.65, -.7, g[1], z - .01, .8) + thistle(x + lean * .1, -h * .2, h * .24, -2.2, .6, g[1], z + .01, .8) + body; const n = Math.round(h / 13);
   for (let i = 0; i < n; i++) { const u = lerp(.36, .99, i / (n - 1)), p = cv.getPointAt(u), q = i % 2 ? 1 : -1, k = lerp(1, .26, i / (n - 1)) * h / 165, a = q * .95, ca = Math.cos(a), sa = Math.sin(a), P = (X, Y) => `${f1(p.x + (X * ca + Y * sa) * k)} ${f1(p.y + (-X * sa + Y * ca) * k)}`; s += shape(`M${P(-3, 0)}C${P(-10, 6)} ${P(-9, 18)} ${P(-13, 29)}Q${P(-8, 34)} ${P(-4, 30)}Q${P(0, 37)} ${P(5, 30)}Q${P(9, 33)} ${P(13, 28)}C${P(9, 18)} ${P(10, 6)} ${P(3, 0)}Z`, c, z + .03 + (i % 3) * .008, 1.3); if (k > .5) s += [[-3, 20], [3, 23], [0, 27]].map(([X, Y]) => { const [A, B] = P(X, Y).split(" "); return cut(dot(A * 1, B * 1, f1(1.5 * k)), lt, z + .075 + (i % 3) * .008, .008); }).join(""); } return s; };
+const mapleTwig = (x, h, lean, z) => { const { cv, s:body } = stem([[x, 6], [x + lean * .25, -h * .5], [x + lean, -h]], 2.2, 1, "#7d4a28", z); let s = body; for (let i = 0; i < 6; i++) { const u = lerp(.3, 1, i / 5), a = cv.getPointAt(u), d = cv.getTangentAt(u), q = i === 5 ? 0 : i % 2 ? 1 : -1; s += leaf("maple", a.x, a.y, Math.atan2(d.y, d.x) + q * .95, h * lerp(.42, .32, u), MAPLE_TINT[(i + (h & 1)) % 3], z + .02 + i * .012); } return s; };
 const umbel = (x, h, lean, c, g, z) => { const { s:body } = stem([[x, 6], [x + lean * .3, -h * .5], [x + lean, -h]], 1.9, 1, g[1], z); let s = leaf("oval", x + lean * .2, -h * .34, -2.4, h * .2, g[0], z) + leaf("oval", x + lean * .35, -h * .52, -.7, h * .18, g[1], z) + body, R = h * .2; for (let i = 0; i < 9; i++) { const a = -Math.PI + (i + .5) / 9 * Math.PI, X = x + lean + Math.cos(a) * R * 1.25, Y = -h + Math.sin(a) * R * .72 - R * .12; s += stem([[x + lean, -h], [(x + lean + X) / 2, (-h + Y) / 2 - 2], [X, Y]], .9, .6, g[1], z).s; for (let k = 0; k < 6; k++) { const b = k / 6 * TAU; s += cut(dot(f1(X + (k ? Math.cos(b) * 4.4 : 0)), f1(Y + (k ? Math.sin(b) * 3.6 : 0)), f1(jit(2, 2.9))), k % 2 ? c : liteOf(c, .4), z + .03 + k * .002, .01); } } return s; };
 const toadstool = (x, h, w, lean, c, z) => { const X = x + lean; return shape(`M${f1(x - w * .17)} 5C${f1(x - w * .02)} ${f1(-h * .3)} ${f1(X - w * .14)} ${f1(-h * .55)} ${f1(X - w * .09)} ${f1(-h * .82)}L${f1(X + w * .1)} ${f1(-h * .82)}C${f1(X + w * .06)} ${f1(-h * .5)} ${f1(x + w * .12)} ${f1(-h * .3)} ${f1(x + w * .2)} 5Z`, BONE, z, 1.4) + shape(`M${f1(X - w * .5)} ${f1(-h * .74)}Q${f1(X)} ${f1(-h * .62)} ${f1(X + w * .5)} ${f1(-h * .74)}Q${f1(X)} ${f1(-h * .86)} ${f1(X - w * .5)} ${f1(-h * .74)}Z`, SHADE, z + .015, 1.1) + shape(`M${f1(X - w * .54)} ${f1(-h * .74)}C${f1(X - w * .4)} ${f1(-h * .98)} ${f1(X - w * .16)} ${f1(-h * 1.13)} ${f1(X + w * .03)} ${f1(-h * 1.14)}C${f1(X + w * .22)} ${f1(-h * 1.12)} ${f1(X + w * .42)} ${f1(-h * .97)} ${f1(X + w * .54)} ${f1(-h * .74)}Q${f1(X)} ${f1(-h * .84)} ${f1(X - w * .54)} ${f1(-h * .74)}Z`, c, z + .03, 1.5) + [[-.24, .9, .05], [.02, 1.02, .06], [.24, .91, .045], [-.02, .87, .035]].map(([a, b, q]) => cut(dot(f1(X + a * w), f1(-h * b), f1(q * w)), "#f3e3c4", z + .055, .008)).join("") + ink(`M${f1(x - w * .02)} ${f1(-h * .12)}Q${f1(x + w * .02)} ${f1(-h * .35)} ${f1(X)} ${f1(-h * .6)}M${f1(x + w * .09)} ${f1(-h * .08)}V${f1(-h * .25)}`, 1, z + .045); };
 const holly = (x, h, lean, p, z) => { const { cv, s:body } = stem([[x, 6], [x + lean * .2, -h * .5], [x + lean, -h]], 2.2, 1, "#7a5c48", z); let s = body; for (let i = 0; i < 7; i++) { const u = lerp(.2, 1, i / 6), a = cv.getPointAt(u), d = cv.getTangentAt(u), q = i % 2 ? 1 : -1; s += thistle(a.x, a.y, h * lerp(.36, .24, u), Math.atan2(d.y, d.x) + q * .85, -q * .4, p.leaf[i & 1], z + .01, .95); if (i % 2 === 0) s += berries(a.x + q * 4, a.y - 2, 4.4, "#a84a48", z + .05); } return s; };
@@ -684,7 +706,6 @@ function garland(K, p) {
   K.put(s, { ...AT, z:.86, thick:.035, board:.05 });
   // 山牆兩邊的黑底牆面：雲、鳥和小星點
   K.put(specks(18 + Math.round(D * 9), -E, 1000 + E, 0, 150, 2.4, p.speck, 0), { ...AT, z:-.12, thick:.02 });
-  if (D > .8) for (const q of [-1, 1]) for (const [a, b, y, k] of [[4.3, .55, 7.45, .0125], [4.05, .22, 8.0, .0085]]) K.put(bird(), { x:q * (a + D * b), y, z:-.06, s:k, flip:-q, line:1.6 });
   K.put(frieze(44 - E, 956 + E, 935, 15, 152, p, 0, 1.5), { ...AT, z:1.1, thick:.02, board:.03 });
   let ring = ""; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; ring += thistle(500 + Math.cos(a) * 41, 68 + Math.sin(a) * 41, 24, a + 1.9, -.5, p.leaf[i & 1], i % 2 * .02, 1.2); } K.put(ring, { ...AT, z:.72, thick:.03, board:.04 });
 }
@@ -733,7 +754,7 @@ function makeSeason(key) {
     const T = o => oldTree({ bark:S.bark, leafKind:"oval", colors:[L2[0], "#a3b07c", L2[1]], density:.75, reach, dress:(x, y, z, i) => bloom(x, y, 12 + i % 3 * 2.5, i % 3 ? p.bloom : ["#f0dcc2", "#fff6e6"], z, .014) + (i % 2 ? bloom(x - 19, y + 9, 9, ["#f0dcc2", "#fff6e6"], z - .01, .012) : ""), ...o });
     put(I, T({}), -3.5, .02, -1.95, 1.06); put(I, T({ bend:.05 }), 3.55, .02, -2.05, 1.0, -1);
     const fox = q => foxglove(0, 165, q * 14, p.bloom, L2, 0), fr = q => fern(0, 118, q * 46, L2, 0) + fern(-6, 92, q * -44, L2, .02), um = q => umbel(0, 138, q * 12, "#f0dcc2", L2, 0), gr = () => grass(0, 62, 8, L2, 0);
-    border([fr, fox, gr, um, fr, gr, fox], Math.round(15 * kx), -1.2, .5, 1.12); for (const [x, s, i] of [[-2.9, .6, 0], [-.75, .42, 1], [1.35, .46, 2], [2.95, .66, 0]]) flora(I, x * kx, .1, -.85, s, i);
+    border([fr, fox, gr, um, fr, gr, fox], Math.round(7 * kx), -1.2, .5, 1.12); for (const [x, s, i] of [[-2.9, .6, 0], [2.95, .66, 0]]) flora(I, x * kx, .1, -.85, s, i);
   } else if (key === "summer") {                         // 池塘：一條一條剪成波浪的藍紙
     const T = o => oldTree({ bark:S.bark, leafKind:"oval", colors:[L2[0], L2[1], "#a3b07c"], density:1.3, reach, ...o }); put(B, moon(60), .9, 4.4, -4.5);
     put(I, T({}), -3.5, .02, -1.95, 1.06); put(I, T({ bend:.05 }), 3.55, .02, -2.05, 1.0, -1);
@@ -744,24 +765,22 @@ function makeSeason(key) {
     put(I, reeds(15, 60, 240, p), 3.0, .05, -1.15, 1.05); put(I, reeds(11, 44, 190, p), -2.75, .05, -1.15, 1);
     for (const [f, x, k, q] of [[fr, -3.75, 1.05, 1], [um, -3.2, 1, 1], [gr, -2.3, .7, 1], [gr, 2.35, .7, -1], [um, 2.55, .85, -1], [fr, 3.6, 1.05, -1], [gr, -3.45, .9, 1]]) put(I, f(q), x, .08, -.9 + Math.abs(x) * .02, k);
     for (const [x, s, i] of [[-3.45, .62, 0], [3.25, .62, 1]]) flora(I, x * kx, .1, -.75, s, i);
-  } else if (key === "autumn") {                         // 橡樹、大月亮、蘑菇
-    const T = o => oldTree({ bark:S.bark, leafKind:"oak", colors:["#d3842f", "#b0503f", "#c06f26", "#e0a950"], density:.95, reach, ...o }); put(B, moon(92, true), .55, 3.7, -4.5);
+  } else if (key === "autumn") {                         // 楓樹、大月亮、蘑菇
+    const T = o => oldTree({ bark:S.bark, leafKind:"maple", colors:["#d3842f", "#b0503f", "#c4602a", "#e0a950"], density:.95, reach, ...o }); put(B, moon(92, true), .55, 3.7, -4.5);
     put(I, T({}), -3.5, .02, -1.95, 1.06); put(I, T({ bend:.05 }), 3.55, .02, -2.05, 1.0, -1);
-    const G = ["#a8662c", "#7d4a28"], ms = (q, i) => toadstool(0, 92, 82, q * 9, i % 2 ? "#b0503f" : "#c98a3c", 0) + toadstool(q * 46, 56, 50, q * 6, "#b0503f", .06) + toadstool(q * -36, 42, 38, q * -5, "#a84a48", .08), fr = q => fern(0, 112, q * 46, G, 0) + fern(-6, 88, q * -44, G, .02), um = q => umbel(0, 132, q * 12, "#e8c98e", G, 0), gr = () => grass(0, 62, 8, ["#c58a3e", "#8f5a2c"], 0);
-    border([ms, fr, gr, um, ms, fr, gr], Math.round(14 * kx), -1.2, .55, 1.08); flora(I, -2.95 * kx, .1, -.85, .58, 0); flora(I, 2.95 * kx, .1, -.85, .6, 1);
-    let fall = ""; for (let i = 0; i < 26 * kx; i++) fall += leaf("oak", rnd(-W * .8, W * .8), rnd(-20, 4), rnd(0, 6.28), rnd(18, 27), ["#d3842f", "#b0503f", "#c06f26", "#e0a950"][i % 4], i % 5 * .012); I.put(fall, { y:.1, z:-1.0, s:.01, thick:.03, board:.05 });
+    const G = ["#a8662c", "#7d4a28"], ms = (q, i) => toadstool(0, 92, 82, q * 9, i % 2 ? "#b0503f" : "#c98a3c", 0) + toadstool(q * 46, 56, 50, q * 6, "#b0503f", .06) + toadstool(q * -36, 42, 38, q * -5, "#a84a48", .08), fr = q => mapleTwig(0, 104, q * 34, 0) + mapleTwig(-6, 74, q * -36, .05), um = q => umbel(0, 132, q * 12, "#e8c98e", G, 0), gr = () => grass(0, 62, 8, ["#c58a3e", "#8f5a2c"], 0);
+    border([ms, fr, gr, um, ms, fr, gr], Math.round(6 * kx), -1.2, .55, 1.08); flora(I, -2.95 * kx, .1, -.85, .58, 0); flora(I, 2.95 * kx, .1, -.85, .6, 1);
+    let fall = ""; for (let i = 0; i < 13 * kx; i++) fall += leaf("maple", rnd(-W * .8, W * .8), rnd(-20, 4), rnd(0, 6.28), rnd(24, 36), ["#d3842f", "#b0503f", "#c06f26", "#e0a950"][i % 4], i % 5 * .012); I.put(fall, { y:.1, z:-1.0, s:.01, thick:.03, board:.05 });
   } else {                                               // 雪枝、冬青、紅莓、星星
     const T = o => oldTree({ bark:S.bark, reach, snow:true, dress:(x, y, z, i) => i % 3 ? "" : berries(x, y + 4, 5, "#b0504a", z), ...o }); put(B, moon(70, true), .7, 4.05, -4.5); stars(Math.round(26 * kx));
     put(I, T({}), -3.5, .02, -1.95, 1.06); put(I, T({ bend:.05 }), 3.55, .02, -2.05, 1.0, -1);
     const ho = q => holly(0, 96, q * 14, p, 0), F2 = ["#8fa9a6", "#6f8b8c"], fr = q => fern(0, 100, q * 40, F2, 0) + fern(-6, 76, q * -38, F2, .02), um = q => umbel(0, 128, q * 12, "#f6f0e2", ["#a98f78", "#8d7564"], 0);
-    border([ho, um, fr, ho, um], Math.round(12 * kx), -1.2, .5, 1.1); put(I, hill(W, 24, .021, 4.4, "#f6f0e2", 0), 0, .0, -.98); for (const [x, s, i] of [[-3.0, .55, 0], [2.9, .6, 1]]) flora(I, x * kx, .1, -.85, s, i);
+    border([ho, um, fr, ho, um], Math.round(5 * kx), -1.2, .5, 1.1); put(I, hill(W, 24, .021, 4.4, "#f6f0e2", 0), 0, .0, -.98); for (const [x, s, i] of [[-3.0, .55, 0], [2.9, .6, 1]]) flora(I, x * kx, .1, -.85, s, i);
   }
-  for (const [x, y, z, k, f] of [[-.55, 5.0, -2.6, .0105, 1], [-1.15, 4.45, -2.8, .008, 1]]) B.put(bird(), { x:x * kx, y, z, s:k, flip:f, line:1.6 });
   F.build(out); I.build(stage); B.build(back, M.back);
-  const actor = new PaperStack().put(ACTORS[key], { s:.0155, thick:.03, board:.1, line:1.5 }).build(new THREE.Group()); actor.position.set(-2.05 - D * .4, .12, -.45); actor.add(foot()); stage.add(actor);
   const badge = new PaperStack().put(ICON[key], { s:.0145, step:key === "winter" ? .004 : .03, thick:.03 }).build(new THREE.Group()); badge.position.set(-.29, 8.19, .7); out.add(badge);
   out.visible = stage.visible = false; scene.add(out, stage);
-  return { out, stage, back, actor };
+  return { out, stage, back };
 }
 const NEAR_BIT = { spring:["#d98b76", "#f0c3a6", "#a84a48"], autumn:["#d3842f", "#b07f35", "#a84a48"] };
 // ---- 花瓣、落葉、雪、螢火蟲 ----
@@ -791,11 +810,11 @@ function tintBits(key) { if (!NEAR_BIT[key]) return; bits.geometry = key === "au
 // ============================================================
 // 🔄 換季：像立體書一樣，舊森林收平、新森林彈起
 // ============================================================
-const built = {}, get = k => built[k] ??= makeSeason(k);
+const built = {}, get = k => { if (!built[k]) { allMaple = k === "autumn"; try { built[k] = makeSeason(k); } finally { allMaple = false; } } return built[k]; };
 let season = null, swapT = null, nextKey = null, live = false;
 function show(key) {
   if (season) { built[season].out.visible = built[season].stage.visible = false; }
-  season = key; clearCritters(); for (const c of $("legend").children) c.lastChild.textContent = ACT_TEXT[GESTURES[c.dataset.key].act](CAST[key]);
+  season = key; sound?.playSong(key); clearCritters(); for (const c of $("legend").children) c.lastChild.textContent = ACT_TEXT[GESTURES[c.dataset.key].act](CAST[key]);
   const s = get(key), p = SEASONS[key]; s.out.visible = s.stage.visible = true;
   scene.background = C(p.night); scene.fog.color.set(p.night); document.documentElement.style.setProperty("--ground", p.ground);
   tintBits(key);
@@ -879,12 +898,12 @@ function summon(name) {
   if (act === "both") { walk("a", -1, -2.3); walk("b", 1, 2.35, .35); }
   if (act === "pair") { walk("a", -1, -2.3); walk("a", 1, 2.3, .15); }
   if (act === "perch") enter("c", { mode:"perch", side:1, k:1.15 });
-  if (act === "flock") for (let i = 0; i < 9; i++) enter("c", { mode:"flock", side:-1, delay:i * .2 + Math.random() * .15, y:2.5 + (i * 1.37) % 2.7, z:-1.5 + (i * .53) % 1.9, k:.7 + (i * .29) % .5, life:4.6 + D * .6, a:i * 1.7 });
+  if (act === "flock") for (let i = 0; i < 9; i++) enter("c", { mode:"flock", voice:i % 3 ? 0 : .8 - i * .06, side:-1, delay:i * .2 + Math.random() * .15, y:2.5 + (i * 1.37) % 2.7, z:-1.5 + (i * .53) % 1.9, k:.7 + (i * .29) % .5, life:4.6 + D * .6, a:i * 1.7 });
   return true;
 }
 const spotAt = V3();
 function stepCritters(dt, t) {
-  for (let i = critters.length; i--;) { const c = critters[i], m = c.m; c.t += dt; if (c.t < 0) continue; m.visible = true; renderer.shadowMap.needsUpdate = true;
+  for (let i = critters.length; i--;) { const c = critters[i], m = c.m; c.t += dt; if (c.t < 0) continue; if (!m.visible && c.voice !== 0) sound?.sayAs(season, c.kind, c.side * (c.mode === "perch" ? .2 : .5), c.voice ?? 1); m.visible = true; renderer.shadowMap.needsUpdate = true;
     if (c.out === null && c.t > c.life) c.out = c.t;
     const gone = c.out === null ? 0 : (c.t - c.out) / (c.mode === "peek" ? .5 : .9), k = c.k ?? 1; let done = gone >= 1;
     if (c.mode === "walk") {                           // 一跳一跳從側幕出來，站定後輕輕晃
@@ -921,7 +940,7 @@ function getSticker(s) {                               // 白邊模切貼紙
 const flying = [], stickerGeo = new THREE.PlaneGeometry(1, 1);
 function spawn(s, o) { const m = new THREE.Mesh(stickerGeo, new THREE.MeshBasicMaterial({ map:getSticker(s), transparent:true, alphaTest:.02, side:THREE.DoubleSide, toneMapped:false, fog:false })); m.renderOrder = 5; m.scale.setScalar(.001); scene.add(m); flying.push({ m, t:0, ...o }); }
 function burst(stickers) {
-  for (let i = 0; i < 7; i++) { const a = Math.random(); spawn(stickers[i % stickers.length], { life:2.2 + Math.random() * .8, delay:Math.random() * .45, size:.4 + Math.random() * .3,
+  for (let i = 0; i < 7; i++) { const a = Math.random(); spawn(season === "autumn" && stickers[i % stickers.length] === "枝葉" ? "楓葉" : stickers[i % stickers.length], { life:2.2 + Math.random() * .8, delay:Math.random() * .45, size:.4 + Math.random() * .3,
     p:V3((a < .5 ? -1.5 : 1.5) + (a - .5) * 3, .1, -1.3 + Math.random() * .4), v:V3((a < .5 ? -.9 : .9) + (a - .5) * 3.4, 6.2 + Math.random() * 2.4, 1.6 + Math.random() * 2.2), r:V3(Math.random() * 3 - 1.5, Math.random() * 6 - 3, Math.random() * 3 - 1.5) }); }
 }
 function stepStickers(dt) {
@@ -962,7 +981,6 @@ addEventListener("pointermove", e => { if (e.pointerType === "mouse") { aim.x = 
 let last = performance.now(), slow = 0, ctween = null;
 function moveCurtain(target, secs) { return new Promise(done => ctween = { a:curtainAt, b:target, t:0, secs: calm ? .01 : secs, done }); }
 let held = 0, stopT = 0, beat = 0;
-function poseActor(t) { const a = built[season].actor; a.visible = !live; if (!calm) { a.rotation.z = Math.sin(t * 1.1) * .014 + jit(-.006, .006); a.rotation.y = Math.sin(t * .7) * .12; } }   // 開演前先讓主角站在台上
 function frame(now) {
   const raw = (now - last) / 1000, dt = Math.min(raw, .05), t = now / 1000; last = now; tick++;
   // 太慢就自動降低解析度
@@ -972,17 +990,17 @@ function frame(now) {
   if (ctween) { ctween.t += dt; const k = clamp(ctween.t / ctween.secs, 0, 1); drape(lerp(ctween.a, ctween.b, smooth(k))); if (k >= 1) { const d = ctween.done; ctween = null; d(); } }
   if (!calm) weather(t, dt);
   stepStickers(dt); stepBeams(dt, t);
-  held += dt; if (held >= 1 / 12) { stopT += held; beat++; HAND.step(held, stopT); stepCritters(held, stopT); if (!calm) for (const c of critters) c.m.rotation.z += jit(-.012, .012); held = 0; poseActor(stopT); if (!calm) { breeze = stopT; if (!ctween) for (const p of curtains[beat % 2].parts) p.fit(); } }   // 紙偶像定格動畫，一格一格動
+  held += dt; if (held >= 1 / 12) { stopT += held; beat++; HAND.step(held, stopT); stepCritters(held, stopT); if (!calm) for (const c of critters) c.m.rotation.z += jit(-.012, .012); held = 0; if (!calm) { breeze = stopT; if (!ctween) for (const p of curtains[beat % 2].parts) p.fit(); } }   // 紙偶像定格動畫，一格一格動
   // 視角：跟著滑鼠或手輕輕移動，看得到景深
   const sway = calm ? 0 : Math.sin(t * .35) * .22; eye.x += ((calm ? 0 : aim.x) + sway - eye.x) * Math.min(1, dt * 2.5); eye.y += ((calm ? 0 : aim.y) - eye.y) * Math.min(1, dt * 2.5);
   camera.position.set(eye.x * 2.6, 5.0 - eye.y * 1.1, DIST - .04); camera.lookAt(LOOK); camera.updateMatrixWorld();
   renderer.render(scene, camera);
   const ph = tall.matches;
-  pin($("startBox"), 0, 3.75, .5, ph ? 5 : 3.9); pin($("seasons"), 0, ph ? -.76 : -.75, ph ? 1.15 : 1.1, ph ? 9.6 : 4.9);
-  pin(prog, 0, ph ? -2.1 : .72, 1.2, ph ? 9 : 7.6);
+  pin($("startBox"), 0, 3.75, .5, ph ? 6.2 : 5.2); pin($("seasons"), 0, ph ? -.76 : -.75, ph ? 1.15 : 1.1, ph ? 9.6 : 5.9);
+  pin(prog, 0, ph ? -2.5 : .8, 1.2, ph ? 9 : 7.6);
 }
 
-for (const [key, p] of Object.entries(SEASONS)) { const b = document.createElement("button"); b.type = "button"; b.className = "card"; b.dataset.key = key; b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[key]}</svg>`; b.title = p.name; b.setAttribute("aria-label", p.name); b.onclick = () => setSeason(key); $("seasons").append(b); }
+for (const [key, p] of Object.entries(SEASONS)) { const b = document.createElement("button"); b.type = "button"; b.className = "card"; b.dataset.key = key; b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[key]}</svg>`; b.title = p.name; b.setAttribute("aria-label", p.name); b.onclick = () => { setSeason(key); sound?.wake(); }; $("seasons").append(b); }
 // 節目單
 for (const [key, g] of Object.entries(GESTURES)) { const chip = document.createElement("span"), i = document.createElement("i"); chip.dataset.key = key;
   const im = new Image(); im.src = "data:image/svg+xml," + encodeURIComponent(HANDART.icon(key)); im.alt = ""; i.append(im); for (const s of g.stickers) getSticker(s); const nm = document.createElement("b"); nm.textContent = g.name + " "; chip.append(i, nm, document.createElement("small")); $("legend").append(chip); }
@@ -993,6 +1011,11 @@ const lightUp = name => { for (const c of $("legend").children) c.classList.togg
   im.src = "data:image/svg+xml," + encodeURIComponent(HANDART.icon("Open_Palm")); im.alt = ""; b.type = "button"; b.id = "handBtn"; b.className = "card"; b.title = "看手勢"; b.setAttribute("aria-label", "看手勢"); b.setAttribute("aria-controls", "gestures"); b.append(im); set(false); $("seasons").append(b);
   b.onclick = () => set(!prog.classList.contains("open"));
   addEventListener("pointerdown", e => { if (!prog.contains(e.target) && !b.contains(e.target)) set(false); }); addEventListener("keydown", e => { if (e.key === "Escape") set(false); }); }
+
+// 音符按鈕：開關聲音
+soundReady.then(() => { if (!sound) return; const b = document.createElement("button"), paint = () => { const on = sound.isOn(), s = on ? "關閉聲音" : "開啟聲音"; b.title = s; b.setAttribute("aria-label", s); b.classList.toggle("off", !on); };
+  b.type = "button"; b.id = "soundBtn"; b.className = "card"; b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 8 32 5V26.500A5.500 4.500 -15 1 1 28.500 22.500V12L18.500 13.800V30A5.500 4.500 -15 1 1 15 26Z" fill="#f1e5cc"/><path class="slash" d="M5 6 35 35" stroke="#c4635c" stroke-width="4" stroke-linecap="round"/></svg>'; paint(); $("seasons").append(b);
+  b.onclick = () => { sound.setOn(!sound.isOn()); paint(); }; for (const [w, by, lic, url] of [...Object.values(sound.PIECES).map(p => p.slice(4)), ...Object.entries(sound.RECORDED).map(([w, r]) => [w, ...r.slice(1)])]) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = `${sound.NAMES[w] ?? w}：${by}，${lic}（有剪輯）`; $("credits").lastElementChild.append(a); } if (season) sound.playSong(season); });
 
 // 第一次打開：依照現在的月份決定季節；之後記住上次選的
 let first = ["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][new Date().getMonth()];
@@ -1005,7 +1028,7 @@ Object.keys(SEASONS).filter(k => k !== first).forEach((k, i) => setTimeout(() =>
 // 🖐 手勢辨識
 // ============================================================
 let recognizer, lm, lastGesture = null, holdCount = 0, missCount = 0, lastFire = 0, lastVideoTime = -1;
-startBtn.textContent = "載入 AI 模型中…";
+$("startText").textContent = "載入 AI 模型中…";
 try {
   const V = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
   lm = await import(V);
@@ -1015,10 +1038,11 @@ try {
     minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3,   // 預設 0.5，調低比較容易抓到手
     cannedGesturesClassifierOptions: { maxResults: -1 },   // 回傳每種手勢的分數，第二名的手勢也有機會被採用
   });
-  startBtn.textContent = "四季開演"; startBtn.disabled = false;
-} catch (e) { startBtn.textContent = "模型載入失敗，請重新整理"; console.error(e); }
+  startBtn.classList.add("ready"); startBtn.setAttribute("aria-label", "Season Show，開始"); startBtn.disabled = false;
+} catch (e) { $("startText").textContent = "模型載入失敗，請重新整理"; console.error(e); }
 
 startBtn.onclick = async () => {
+  sound?.wake();
   startBtn.disabled = true;
   try {
     video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } });
@@ -1027,7 +1051,7 @@ startBtn.onclick = async () => {
     await moveCurtain(1, 1.1);
     live = true;
     await moveCurtain(0, 1.6);                         // 拉開布幕
-  } catch (e) { startBtn.disabled = false; world.classList.remove("live"); $("startHint").textContent = "請允許瀏覽器使用相機，再按一次"; $("startHint").setAttribute("role", "alert"); console.error(e); }
+  } catch (e) { startBtn.disabled = false; world.classList.remove("live"); $("startHint").textContent = "請允許瀏覽器使用相機，再按一次"; $("startHint").setAttribute("role", "alert"); startBtn.style.animation = "none"; void startBtn.offsetWidth; startBtn.style.animation = "nope .5s"; console.error(e); }
 };
 
 function detect() {
@@ -1055,7 +1079,7 @@ function handle(result) {
   if (holdCount >= HOLD_FRAMES && now - lastFire > COOLDOWN_MS && swapT === null) { lastFire = now; holdCount = 0; if (summon(name)) burst(g.stickers); }
 }
 let said = ""; function say(h) { if (h !== said) { said = h; statusEl.innerHTML = `<span>${h}</span>`; } }
-window.__demo = { drape, summon, critters, burst, renderer, hand: HAND, info: () => ({ slow, ratio, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+window.__demo = { drape, summon, critters, burst, renderer, hand: HAND, get sound() { return sound; }, info: () => ({ slow, ratio, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 </script>
 </body>
 </html>
