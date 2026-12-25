@@ -75,6 +75,13 @@
     #startBtn { font-size:17px; padding:11px 6px; }
   }
   @media (max-width:560px) and (max-aspect-ratio:20/23) { .legend { grid-template-columns:1fr; } }
+  /* 節目單只放圖示，名稱只給螢幕報讀 */
+  .legend span b, .legend span small, .dock .legend span small, .tight.dock .legend span small { display:block; position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  #startHint:empty { display:none; }
+  .legend, .dock .legend { display:flex; justify-content:space-around; align-items:center; gap:0; }
+  .dock .legend span, .tight.dock .legend span { display:flex; padding:3px calc(var(--u)*.14); }
+  .dock .legend span i { font-size:calc(var(--u)*.68); } .tight.dock .legend span i { font-size:calc(var(--u)*.6); }
+  html:not(.dock) .legend span { padding:4px 1px; } html:not(.dock) .legend span i { width:auto; height:auto; font-size:min(42px,9.2vw); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -89,7 +96,7 @@
   <div id="world">
     <div class="pin start card" id="startBox">
       <button id="startBtn" disabled>載入中…</button>
-      <small id="startHint">對鏡頭比手勢，停住約半秒，就能召喚動物。鏡頭只讀手勢，不會顯示或上傳畫面</small>
+      <small id="startHint"></small>
     </div>
     <div class="sr" id="status" role="status"></div>
     <div class="pin seasons" id="seasons" role="group" aria-label="切換季節"></div>
@@ -97,7 +104,6 @@
 
   <aside class="programme card">
     <h2>節目單</h2>
-    <p class="hint">對鏡頭比手勢，停住約半秒，召喚森林裡的動物</p>
     <div class="legend" id="legend"></div>
   </aside>
 
@@ -996,7 +1002,7 @@ function frame(now) {
 for (const [key, p] of Object.entries(SEASONS)) { const b = document.createElement("button"); b.type = "button"; b.className = "card"; b.dataset.key = key; b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[key]}</svg>`; b.title = p.name; b.setAttribute("aria-label", p.name); b.onclick = () => setSeason(key); $("seasons").append(b); }
 // 節目單
 for (const [key, g] of Object.entries(GESTURES)) { const chip = document.createElement("span"), i = document.createElement("i"); chip.dataset.key = key;
-  const im = new Image(); im.src = "data:image/svg+xml," + encodeURIComponent(HANDART.icon(key)); im.alt = ""; i.append(im); for (const s of g.stickers) getSticker(s); chip.append(i, g.name, document.createElement("small")); $("legend").append(chip); }
+  const im = new Image(); im.src = "data:image/svg+xml," + encodeURIComponent(HANDART.icon(key)); im.alt = ""; i.append(im); for (const s of g.stickers) getSticker(s); const nm = document.createElement("b"); nm.textContent = g.name + " "; chip.append(i, nm, document.createElement("small")); $("legend").append(chip); }
 const lightUp = name => { for (const c of $("legend").children) c.classList.toggle("on", c.dataset.key === name); };
 
 // 第一次打開：依照現在的月份決定季節；之後記住上次選的
@@ -1020,7 +1026,7 @@ try {
     minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3, minTrackingConfidence: 0.3,   // 預設 0.5，調低比較容易抓到手
     cannedGesturesClassifierOptions: { maxResults: -1 },   // 回傳每種手勢的分數，第二名的手勢也有機會被採用
   });
-  startBtn.textContent = "開啟鏡頭"; startBtn.disabled = false;
+  startBtn.textContent = "四季開演"; startBtn.disabled = false;
 } catch (e) { startBtn.textContent = "模型載入失敗，請重新整理"; console.error(e); }
 
 startBtn.onclick = async () => {
