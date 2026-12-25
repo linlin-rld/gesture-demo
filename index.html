@@ -47,41 +47,26 @@
   .seasons button[aria-pressed="true"] { --bg:#a84a48; --line:#d9b565; transform:translateY(-4px) scale(1.08); } .seasons button[aria-pressed="true"] svg { filter:brightness(1.5) saturate(.8); }
   .seasons button:focus-visible, #startBtn:focus-visible { outline:3px solid #f0e6d0; outline-offset:2px; }
 
-  .programme { position:absolute; z-index:2; right:26px; top:50vh; transform:translateY(-50%); width:264px; padding:26px 20px 20px; border-radius:2px; --bg:#1f1315; --line:#c8812f; color:#f0e2c4;  }
-  h2 { margin:0 0 4px; font-size:24px; letter-spacing:.2em; text-indent:.2em; text-align:center; }
-  .hint { margin:0 0 10px; font-size:15px; line-height:1.6; color:#b9aa92; text-align:center; text-wrap:balance; }
-  .legend { display:grid; gap:2px; }
-  .legend span { display:flex; align-items:center; gap:10px; padding:1px 8px; font-size:17px; border-radius:2px; transition:background .2s; }
-  .legend span i { font-style:normal; font-size:42px; line-height:1; width:42px; height:42px; text-align:center; }
-  .legend span i img { height:1em; vertical-align:-.15em; }
-  .legend span small { margin-left:auto; font-size:14px; color:#b9aa92; } .legend span.on small { color:#f0dfc4; }
-  .legend span { position:relative; isolation:isolate; } .legend span.on { color:#fbf0d8; } .legend span.on::before { content:""; position:absolute; inset:0; z-index:-1; background:#a84a48 var(--fibre); filter:url(#cut); }
+  /* 手勢小卡：平常收起來，按手掌按鈕才打開 */
+  .programme { position:absolute; z-index:2; left:0; top:0; padding:calc(var(--u)*.2) calc(var(--u)*.22); border-radius:2px; --bg:#1f1315; --line:#c8812f; opacity:0; visibility:hidden; transition:opacity .2s, visibility 0s .2s; }
+  .programme.open { opacity:1; visibility:visible; transition:opacity .2s; }
+  .legend { display:flex; justify-content:space-between; align-items:center; }
+  .legend span { position:relative; isolation:isolate; display:block; padding:calc(var(--u)*.08) calc(var(--u)*.1); }
+  .legend span i { display:block; font-size:calc(var(--u)*.72); line-height:1; } .legend span i img { display:block; height:1em; }
+  .legend span b, .legend span small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }   /* 名稱只給螢幕報讀 */
+  .legend span.on::before { content:""; position:absolute; inset:0; z-index:-1; background:#a84a48 var(--fibre); filter:url(#cut); }
+  #startHint:empty { display:none; }
+  .seasons #handBtn { --bg:#1f1315; --line:#c8812f; } .seasons #handBtn[aria-expanded="true"] { --bg:#a84a48; --line:#d9b565; transform:translateY(-4px) scale(1.08); } #handBtn { position:relative; } #handBtn img { position:absolute; inset:0; margin:auto; height:60%; width:auto; }
   .seasons button:nth-child(odd)::before { transform:rotate(.6deg); } .seasons button:nth-child(3)::before { transform:rotate(-.7deg); } #startBtn { position:relative; }
 
-  /* 滿版：節目單收進劇場底座，和季節圖示排成一列 */
   .dock body { overflow:hidden; }
-  .dock .programme { left:0; right:auto; top:0; padding:0; transform:none; } .dock .programme::before, .dock .programme h2, .dock .programme .hint { display:none; }
-  .dock .legend { display:flex; justify-content:space-between; gap:0; }
-  .dock .legend span { display:grid; grid-template-columns:auto auto; align-items:center; column-gap:5px; padding:3px 7px; font-size:clamp(14px,calc(var(--u)*.19),22px); line-height:1.25; white-space:nowrap; }
-  .dock .legend span i { grid-row:1 / 3; width:auto; height:auto; font-size:calc(var(--u)*.6); } .dock .legend span i img { display:block; vertical-align:0; }
-  .dock .legend span small { margin:0; align-self:start; font-size:clamp(12px,calc(var(--u)*.155),18px); }
-  .dock .seasons { gap:6%; } .dock .seasons button { width:20%; min-width:44px; }
-  .tight.dock .legend span { grid-template-columns:auto; justify-items:center; padding:2px 3px; font-size:clamp(13px,calc(var(--u)*.19),22px); } .tight.dock .legend span i { grid-row:auto; font-size:calc(var(--u)*.44); } .tight.dock .legend span small { display:none; }
+  .seasons { align-items:center; }
+  .dock .seasons { gap:4.5%; } .dock .seasons button { width:15.2%; min-width:44px; }
 
   @media (max-width:860px) and (max-aspect-ratio:20/23) {
-    .programme { position:relative; right:auto; top:auto; transform:none; width:min(calc(100% - 32px),520px); margin:var(--below,460px) auto 28px; }
-    .legend { grid-template-columns:1fr 1fr; }
     .start { padding:9px; } .start small { font-size:12.5px; margin-top:8px; }
     #startBtn { font-size:17px; padding:11px 6px; }
   }
-  @media (max-width:560px) and (max-aspect-ratio:20/23) { .legend { grid-template-columns:1fr; } }
-  /* 節目單只放圖示，名稱只給螢幕報讀 */
-  .legend span b, .legend span small, .dock .legend span small, .tight.dock .legend span small { display:block; position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  #startHint:empty { display:none; }
-  .legend, .dock .legend { display:flex; justify-content:space-around; align-items:center; gap:0; }
-  .dock .legend span, .tight.dock .legend span { display:flex; padding:3px calc(var(--u)*.14); }
-  .dock .legend span i { font-size:calc(var(--u)*.68); } .tight.dock .legend span i { font-size:calc(var(--u)*.6); }
-  html:not(.dock) .legend span { padding:4px 1px; } html:not(.dock) .legend span i { width:auto; height:auto; font-size:min(42px,9.2vw); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -99,11 +84,10 @@
       <small id="startHint"></small>
     </div>
     <div class="sr" id="status" role="status"></div>
-    <div class="pin seasons" id="seasons" role="group" aria-label="切換季節"></div>
+    <div class="pin seasons" id="seasons" role="group" aria-label="季節和手勢"></div>
   </div>
 
-  <aside class="programme card">
-    <h2>節目單</h2>
+  <aside class="programme card" id="gestures" aria-label="可以比的手勢">
     <div class="legend" id="legend"></div>
   </aside>
 
@@ -701,7 +685,7 @@ function garland(K, p) {
   // 山牆兩邊的黑底牆面：雲、鳥和小星點
   K.put(specks(18 + Math.round(D * 9), -E, 1000 + E, 0, 150, 2.4, p.speck, 0), { ...AT, z:-.12, thick:.02 });
   if (D > .8) for (const q of [-1, 1]) for (const [a, b, y, k] of [[4.3, .55, 7.45, .0125], [4.05, .22, 8.0, .0085]]) K.put(bird(), { x:q * (a + D * b), y, z:-.06, s:k, flip:-q, line:1.6 });
-  if (!D) K.put(frieze(44, 956, 935, 15, 152, p, 0, 1.5), { ...AT, z:1.1, thick:.02, board:.03 });
+  K.put(frieze(44 - E, 956 + E, 935, 15, 152, p, 0, 1.5), { ...AT, z:1.1, thick:.02, board:.03 });
   let ring = ""; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; ring += thistle(500 + Math.cos(a) * 41, 68 + Math.sin(a) * 41, 24, a + 1.9, -.5, p.leaf[i & 1], i % 2 * .02, 1.2); } K.put(ring, { ...AT, z:.72, thick:.03, board:.04 });
 }
 // 夥伴（b）與會飛的（body + wing；sym = 正面、左右對稱的翅膀）
@@ -815,7 +799,7 @@ function show(key) {
   const s = get(key), p = SEASONS[key]; s.out.visible = s.stage.visible = true;
   scene.background = C(p.night); scene.fog.color.set(p.night); document.documentElement.style.setProperty("--ground", p.ground);
   tintBits(key);
-  for (const b of $("seasons").children) b.setAttribute("aria-pressed", b.dataset.key === key);
+  for (const b of $("seasons").querySelectorAll("[data-key]")) b.setAttribute("aria-pressed", b.dataset.key === key);
 }
 const palette = k => { const p = SEASONS[k]; return { dusk:C(p.dusk).lerp(C("#fff"), .3), lamp:C(p.lamp), frame:C(p.frame), panel:C(p.panel), panel2:C(p.panel2), curtain:C(p.curtain), sun:C(p.sun[0]), si:p.sun[1], h1:C(p.hemi[0]), h2:C(p.hemi[1]), hi:p.hemi[2], spot:p.spot }; };
 let from = null, to = null;
@@ -960,12 +944,11 @@ function rebuild() {                                    // 視窗比例變了：
   const k = season; season = null; show(k); drape(curtainAt); renderer.shadowMap.needsUpdate = true;
 }
 function layout() {
-  if (tall.matches && prog._w) { prog._w = 0; prog.style.width = prog.style.transform = ""; }
   W = wide(); H = world.clientHeight; const phone = tall.matches;
   ppu = unitPx(); const cx = W / 2, cy = phone ? ppu * 5.02 : H / 2;
   shiftX = W / 2 - cx; shiftY = H / 2 - cy;
   camera.fov = 2 * Math.atan(H / ppu / 2 / DIST) * 180 / Math.PI; camera.aspect = W / H; camera.setViewOffset(W, H, shiftX, shiftY, W, H);
-  const root = document.documentElement; root.style.setProperty("--below", Math.round(ppu * 10.2 + 8) + "px"); root.style.setProperty("--u", ppu + "px"); root.classList.toggle("dock", !phone); root.classList.toggle("tight", W / ppu < 14.6);
+  const root = document.documentElement; root.style.setProperty("--u", ppu + "px"); root.classList.toggle("dock", !phone);
   if (Math.abs(spare() - D) > .04) { clearTimeout(refit); refit = setTimeout(rebuild, 250); }
   renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
 }
@@ -995,8 +978,8 @@ function frame(now) {
   camera.position.set(eye.x * 2.6, 5.0 - eye.y * 1.1, DIST - .04); camera.lookAt(LOOK); camera.updateMatrixWorld();
   renderer.render(scene, camera);
   const ph = tall.matches;
-  pin($("startBox"), 0, 3.75, .5, ph ? 5 : 3.9); if (ph) pin($("seasons"), 0, -.76, 1.15, 9.6);
-  else { const h = 4.72 + D, a = W / ppu < 14.6 ? 3.1 : 3.7; pin($("seasons"), -h + a / 2 + .08, -.75, 1.1, a); pin(prog, a / 2 + .2, -.75, 1.1, 2 * h - a - .5); }
+  pin($("startBox"), 0, 3.75, .5, ph ? 5 : 3.9); pin($("seasons"), 0, ph ? -.76 : -.75, ph ? 1.15 : 1.1, ph ? 9.6 : 4.9);
+  pin(prog, 0, ph ? -2.1 : .72, 1.2, ph ? 9 : 7.6);
 }
 
 for (const [key, p] of Object.entries(SEASONS)) { const b = document.createElement("button"); b.type = "button"; b.className = "card"; b.dataset.key = key; b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[key]}</svg>`; b.title = p.name; b.setAttribute("aria-label", p.name); b.onclick = () => setSeason(key); $("seasons").append(b); }
@@ -1004,6 +987,12 @@ for (const [key, p] of Object.entries(SEASONS)) { const b = document.createEleme
 for (const [key, g] of Object.entries(GESTURES)) { const chip = document.createElement("span"), i = document.createElement("i"); chip.dataset.key = key;
   const im = new Image(); im.src = "data:image/svg+xml," + encodeURIComponent(HANDART.icon(key)); im.alt = ""; i.append(im); for (const s of g.stickers) getSticker(s); const nm = document.createElement("b"); nm.textContent = g.name + " "; chip.append(i, nm, document.createElement("small")); $("legend").append(chip); }
 const lightUp = name => { for (const c of $("legend").children) c.classList.toggle("on", c.dataset.key === name); };
+
+// 手掌按鈕：打開、收起手勢小卡
+{ const b = document.createElement("button"), im = new Image(), set = on => { prog.classList.toggle("open", on); b.setAttribute("aria-expanded", on); };
+  im.src = "data:image/svg+xml," + encodeURIComponent(HANDART.icon("Open_Palm")); im.alt = ""; b.type = "button"; b.id = "handBtn"; b.className = "card"; b.title = "看手勢"; b.setAttribute("aria-label", "看手勢"); b.setAttribute("aria-controls", "gestures"); b.append(im); set(false); $("seasons").append(b);
+  b.onclick = () => set(!prog.classList.contains("open"));
+  addEventListener("pointerdown", e => { if (!prog.contains(e.target) && !b.contains(e.target)) set(false); }); addEventListener("keydown", e => { if (e.key === "Escape") set(false); }); }
 
 // 第一次打開：依照現在的月份決定季節；之後記住上次選的
 let first = ["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][new Date().getMonth()];
